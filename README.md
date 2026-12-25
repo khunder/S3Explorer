@@ -32,20 +32,33 @@ accounts and providers:
 
 | System | Status |
 | --- | --- |
-| Windows | Tested, with a ready-made download |
-| Linux, macOS | Should work in theory, because .NET and Avalonia support them, but never tested. Run it from source. |
+| Windows (x64) | Tested and used |
+| Linux (x64, ARM), macOS (Apple silicon, Intel) | Should work. Each build is started automatically and runs the tests that need no server, but nobody has used it by hand yet. |
 
-On Linux and macOS secret keys are not saved, so a new window asks for them again. File type icons are
-the app's own, and the computer is not kept awake during transfers.
+On Linux and macOS secret keys are not saved, so a new window asks for them again. To copy between two
+accounts there, first connect once to the source account in the window you paste into. File type icons
+are the app's own, and the computer is not kept awake during transfers.
 
 ## Run
 
-Windows: download the zip from [Releases](https://github.com/khunder/S3Explorer/releases), extract it and start
-`S3Explorer.exe`. It needs no installation and no .NET. From source, with the .NET 11 SDK:
+Download the file for your system from [Releases](https://github.com/khunder/S3Explorer/releases) and
+extract it. It needs no installation and no .NET.
+
+- **Windows:** start `S3Explorer.exe`. It is not signed, so Windows may show a warning the first time.
+- **Linux:** `tar -xzf S3Explorer-*-linux-x64.tar.gz && ./S3Explorer/S3Explorer`. It needs a desktop with
+  X11 or XWayland, and fontconfig, which most desktops have.
+- **macOS:** `osx-arm64` is for Apple silicon, `osx-x64` for Intel. It is not signed by Apple, so allow it once:
+
+      tar -xzf S3Explorer-*-osx-arm64.tar.gz
+      xattr -dr com.apple.quarantine S3Explorer
+      ./S3Explorer/S3Explorer
+
+From source, with the .NET 11 SDK:
 
     dotnet run --project src/S3Explorer.App
 
-Accounts are stored in `%APPDATA%\S3Explorer`. Set `S3EXPLORER_DATA` to use another folder.
+Accounts are stored in `%APPDATA%\S3Explorer` on Windows, `~/.config/S3Explorer` on Linux and
+`~/Library/Application Support/S3Explorer` on macOS. Set `S3EXPLORER_DATA` to use another folder.
 Secret keys are encrypted with Windows DPAPI. On macOS and Linux they are not saved yet and
 must be entered again after a restart.
 
