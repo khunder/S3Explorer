@@ -1,6 +1,7 @@
 # S3 Explorer
 
-A cross-platform desktop client for AWS S3, Ceph and MinIO, built with .NET 11 and Avalonia.
+A desktop client for Amazon S3, MinIO, Ceph, RustFS, Garage and other S3 compatible storage, built with
+.NET 11 and Avalonia.
 Disabled menu items are planned but not implemented yet.
 
 ![Main window with buckets, files and tasks](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/main.png)
@@ -12,6 +13,30 @@ Disabled menu items are planned but not implemented yet.
 | ![A CSV file shown as a table](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/preview.png) | ![Check boxes for the features of each provider](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/providers.png) |
 
 ![Warning before deleting a bucket that is not empty](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/delete-bucket.png)
+
+## Several windows
+
+Run as many instances as you like, each connected to its own account. Choosing another account in the
+Accounts menu opens it in a new window; Accounts > New window (Ctrl+Shift+N) opens another one.
+
+Copy files, folders or a whole bucket in one window and paste them in another, also between different
+accounts and providers:
+
+- A bucket that does not exist in the target account is created, after you confirm.
+- Content headers, metadata and tags are kept. Permissions, storage class, old versions and bucket
+  settings are not copied.
+- Between accounts, files pass through this computer.
+- After Cut, a source file is deleted only once its copy has been checked.
+
+## Platforms
+
+| System | Status |
+| --- | --- |
+| Windows | Tested, with a ready-made download |
+| Linux, macOS | Should work in theory, because .NET and Avalonia support them, but never tested. Run it from source. |
+
+On Linux and macOS secret keys are not saved, so a new window asks for them again. File type icons are
+the app's own, and the computer is not kept awake during transfers.
 
 ## Run
 
