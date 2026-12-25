@@ -1,37 +1,96 @@
 # Pushing a version tag such as 0.2.0 builds the app and creates a GitHub release.
-# The message of the tag becomes the release notes.
+# The message of the tag becomes the release notes. If the release exists, only missing files are added.
+# Pushing the branch release-test does the same without a release.
 name: Release
 on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+']
+    branches: [release-test]
 permissions:
-  contents: write
+  contents: read
+env:
+  VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}
+defaults:
+  run:
+    shell: bash
 jobs:
-  windows:
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
-    env:
-      TAG: ${{ github.ref_name }}
-      GH_TOKEN: ${{ github.token }}
+  build:
+    name: ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest }
+          - { rid: linux-x64, os: ubuntu-latest }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+          - { rid: osx-arm64, os: macos-latest }
+          - { rid: osx-x64, os: macos-15-intel }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 11.0.100-rc.3.26522.148
+      - name: Test (what needs no server)
+        run: |
+          dotnet test tests/S3Explorer.Tests 2>&1 | tee test.log && exit 0
+          grep -E '^ *Failed |Error Message|error ' -A3 test.log | head -40 | while read -r l; do echo "::error::$l"; done
+          exit 1
       - name: Build
         run: |
-          dotnet publish src/S3Explorer.App -c Release -r win-x64 --self-contained -p:Version=$TAG -p:DebugType=none -o out/S3Explorer
+          dotnet publish src/S3Explorer.App -c Release -r ${{ matrix.rid }} --self-contained -p:Version=$VERSION -p:DebugType=none -o out/S3Explorer
           cp LICENSE README.md out/S3Explorer/
-          test -f out/S3Explorer/plugins/S3Explorer.Plugin.Minio/S3Explorer.Plugin.Minio.dll
-      - name: Package
-        shell: pwsh
+      - name: Start the app
         run: |
-          $zip = "S3Explorer-$env:TAG-win-x64.zip"
-          Compress-Archive out/S3Explorer $zip
-          "$((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())  $zip" | Set-Content "$zip.sha256"
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -qq; sudo apt-get install -y -qq xvfb libice6 libsm6 libfontconfig1 > /dev/null; start="xvfb-run -a"; fi
+          export S3EXPLORER_DATA="$PWD/data"; mkdir data; echo '{ "LogToFile": true }' > data/settings.json
+          $start out/S3Explorer/S3Explorer > app.log 2>&1 &
+          app=$!
+          for i in $(seq 1 30); do grep -qs "Plugin loaded" data/logs/*.log && break; sleep 1; done
+          sleep 5
+          cat app.log data/logs/*.log || true
+          if ! kill -0 $app || ! grep -q "Plugin loaded" data/logs/*.log; then
+            echo "::error::The app did not start: $(tail -c 800 app.log | tr '\n' ' ')"; exit 1
+          fi
+          kill $app
+      - name: Package for Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive out/S3Explorer "S3Explorer-$env:VERSION-${{ matrix.rid }}.zip"
+      - name: Package
+        if: runner.os != 'Windows'
+        run: tar -czf "S3Explorer-$VERSION-${{ matrix.rid }}.tar.gz" -C out S3Explorer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: S3Explorer-*
+          if-no-files-found: error
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
       - name: Release
         run: |
-          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
-          gh release create "$TAG" S3Explorer-*.zip S3Explorer-*.zip.sha256 --verify-tag --title "S3 Explorer $TAG" --notes "$(git tag -l --format='%(contents)' "$TAG")"
+          git fetch --force origin "refs/tags/$VERSION:refs/tags/$VERSION"
+          git tag -l --format='%(contents)' "$VERSION" > notes.md
+          cd files
+          for f in *; do sha256sum "$f" > "$f.sha256"; done
+          if ! gh release view "$VERSION" > /dev/null 2>&1; then
+            gh release create "$VERSION" * --verify-tag --title "S3 Explorer $VERSION" --notes-file ../notes.md
+            exit 0
+          fi
+          # Published files are never replaced, because people may have downloaded them already.
+          gh release view "$VERSION" --json assets --jq '.assets[].name' > ../present
+          for f in *; do grep -qxF "$f" ../present || grep -qxF "${f%.sha256}" ../present || gh release upload "$VERSION" "$f"; done
+          gh release edit "$VERSION" --notes-file ../notes.md
