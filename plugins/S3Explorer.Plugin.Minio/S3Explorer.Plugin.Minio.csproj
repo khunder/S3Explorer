@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><EnableDynamicLoading>true</EnableDynamicLoading></PropertyGroup>
+  <ItemGroup>
+    <!-- Shared with the app, so not copied next to the plugin. -->
+    <ProjectReference Include="..\..\src\S3Explorer.Abstractions\S3Explorer.Abstractions.csproj" Private="false" ExcludeAssets="runtime" />
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" ExcludeAssets="runtime" />
+    <PackageReference Include="Konscious.Security.Cryptography.Argon2" Version="1.3.1" />
+  </ItemGroup>
+</Project>

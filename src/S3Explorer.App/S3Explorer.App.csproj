@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>S3Explorer</AssemblyName>
+    <RootNamespace>S3Explorer.App</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <ProjectReference Include="..\S3Explorer.Abstractions\S3Explorer.Abstractions.csproj" />
+    <ProjectReference Include="..\S3Explorer.Core\S3Explorer.Core.csproj" />
+    <!-- Built with the app but loaded at run time like any other plugin. -->
+    <ProjectReference Include="..\..\plugins\S3Explorer.Plugin.Minio\S3Explorer.Plugin.Minio.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+  <Target Name="CopyPlugins" AfterTargets="Build">
+    <ItemGroup><PluginFile Include="..\..\plugins\S3Explorer.Plugin.Minio\bin\$(Configuration)\$(TargetFramework)\**\*" /></ItemGroup>
+    <Copy SourceFiles="@(PluginFile)" DestinationFolder="$(OutDir)plugins\S3Explorer.Plugin.Minio\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

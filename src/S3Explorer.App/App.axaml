@@ -1,0 +1,79 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="S3Explorer.App.App" RequestedThemeVariant="Light">
+  <Application.Resources><x:Double x:Key="DataGridSortIconMinWidth">0</x:Double></Application.Resources>
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact" />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <Style Selector="Window"><Setter Property="Background" Value="#F0F0F0" /><Setter Property="FontFamily" Value="Segoe UI, Inter, sans-serif" /><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="Menu"><Setter Property="Background" Value="White" /></Style>
+
+    <Style Selector="Window.main Button, Window.main DropDownButton">
+      <Setter Property="Background" Value="Transparent" /><Setter Property="Padding" Value="5,3" /><Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Window.main Button:disabled /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Opacity" Value="0.5" /></Style>
+    <Style Selector="Window.main DropDownButton:disabled /template/ Border"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="Window.main Button.crumb"><Setter Property="Background" Value="White" /><Setter Property="BorderBrush" Value="#2B7CD3" /><Setter Property="BorderThickness" Value="1" /><Setter Property="Margin" Value="0,0,3,0" /></Style>
+
+    <Style Selector="Window.dialog TextBox, Window.dialog ComboBox"><Setter Property="Background" Value="White" /></Style>
+    <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement"><Setter Property="Background" Value="#F0F0F0" /><Setter Property="BorderBrush" Value="#D0D0D0" /></Style>
+    <Style Selector="Window.dialog Button"><Setter Property="Background" Value="White" /><Setter Property="BorderBrush" Value="#C8C8C8" /><Setter Property="BorderThickness" Value="1" /><Setter Property="Padding" Value="12,6" /></Style>
+    <Style Selector="Window.dialog Button:disabled /template/ ContentPresenter"><Setter Property="Background" Value="#F5F5F5" /><Setter Property="Opacity" Value="0.5" /></Style>
+
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="13" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="MinHeight" Value="26" /><Setter Property="Padding" Value="8,2" />
+      <Setter Property="Foreground" Value="Black" />
+    </Style>
+    <Style Selector="TabItem /template/ Border#PART_LayoutRoot"><Setter Property="BorderBrush" Value="#D5D5D5" /><Setter Property="BorderThickness" Value="1,1,1,0" /></Style>
+    <Style Selector="TabItem /template/ ContentPresenter"><Setter Property="Foreground" Value="Black" /></Style>
+    <Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="White" /></Style>
+    <Style Selector="TabItem /template/ Border#PART_SelectedPipe"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="TabControl"><Setter Property="Padding" Value="4,0" /></Style>
+
+    <!-- Sizes measured on the reference app: 24 pixels per row at 125% scaling, 31 in the detail tabs, 22 in the bucket list. Each row adds a line of one pixel;
+         0.7 because sizes are rounded up to whole pixels. A condition such as :not(.x) is
+         needed to win over values set in the control's own template. -->
+    <Style Selector="DataGridRow:not(.x) /template/ Rectangle#PART_BottomGridLine"><Setter Property="Height" Value="0.7" /></Style>
+    <Style Selector="DataGridCell:not(.x) /template/ Rectangle#PART_RightGridLine"><Setter Property="Width" Value="0.7" /></Style>
+    <Style Selector="DataGrid">
+      <Setter Property="FontFamily" Value="Microsoft Sans Serif, Arial, Liberation Sans, sans-serif" /><Setter Property="FontSize" Value="13" /><Setter Property="RowHeight" Value="18.4" />
+      <Setter Property="ColumnHeaderHeight" Value="22.4" /><Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="#828790" /><Setter Property="BorderThickness" Value="1" />
+      <Setter Property="HorizontalGridLinesBrush" Value="#F0F0F0" /><Setter Property="VerticalGridLinesBrush" Value="#F0F0F0" />
+    </Style>
+    <Style Selector="DataGrid.tall"><Setter Property="RowHeight" Value="24" /></Style>
+    <Style Selector="DataGrid /template/ Rectangle#PART_ColumnHeadersAndRowsSeparator"><Setter Property="Opacity" Value="0" /></Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Background" Value="White" /><Setter Property="Foreground" Value="Black" /><Setter Property="FontSize" Value="13" /><Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="MinHeight" Value="0" /><Setter Property="Padding" Value="5,0" /><Setter Property="SeparatorBrush" Value="#E5E5E5" />
+    </Style>
+    <!-- The sort arrow is small and sits at the top, in the middle. -->
+    <Style Selector="DataGridColumnHeader:not(.x) /template/ Path#SortIcon">
+      <Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="Height" Value="5" /><Setter Property="VerticalAlignment" Value="Top" /><Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="DataGridColumnHeader:sortascending /template/ Path#SortIcon"><Setter Property="Data" Value="M0,4L4,0L8,4L7.4,4.6L4,1.2L0.6,4.6Z" /></Style>
+    <Style Selector="DataGridColumnHeader:sortdescending /template/ Path#SortIcon"><Setter Property="Data" Value="M0,0.6L4,4.6L8,0.6L7.4,0L4,3.4L0.6,0Z" /></Style>
+    <Style Selector="DataGridCell"><Setter Property="MinHeight" Value="0" /><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="DataGridCell:not(.x) /template/ Rectangle#CurrencyVisual"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="DataGridCell:not(.x) /template/ Grid#FocusVisual"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle"><Setter Property="Fill" Value="#E5F3FF" /><Setter Property="Opacity" Value="1" /></Style>
+    <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle"><Setter Property="Fill" Value="#F0F0F0" /><Setter Property="Opacity" Value="1" /></Style>
+    <Style Selector="DataGrid:focus-within DataGridRow:selected /template/ Rectangle#BackgroundRectangle"><Setter Property="Fill" Value="#CCE8FF" /></Style>
+    <Style Selector="DataGridCell TextBlock"><Setter Property="Margin" Value="5,0" /></Style>
+    <Style Selector="DataGridCell StackPanel TextBlock"><Setter Property="Margin" Value="2,0" /></Style>
+    <Style Selector="DataGridCell CheckBox"><Setter Property="Margin" Value="5,0" /><Setter Property="MinHeight" Value="0" /></Style>
+
+    <Style Selector="ListBox"><Setter Property="Background" Value="White" /><Setter Property="BorderBrush" Value="#828790" /><Setter Property="BorderThickness" Value="1" /></Style>
+    <Style Selector="ListBoxItem"><Setter Property="Padding" Value="8,2" /></Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter"><Setter Property="Background" Value="#CCE8FF" /></Style>
+    <Style Selector="ListBox#Buckets"><Setter Property="FontFamily" Value="Microsoft Sans Serif, Arial, Liberation Sans, sans-serif" /></Style>
+    <Style Selector="ListBox#Buckets ListBoxItem"><Setter Property="Padding" Value="0" /><Setter Property="MinHeight" Value="0" /><Setter Property="Height" Value="17.6" /></Style>
+    <Style Selector="ListBox#Buckets ListBoxItem /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="ListBox#Buckets ListBoxItem:selected /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="ListBox#Buckets ListBoxItem:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="ListBox#Buckets ListBoxItem:selected TextBlock"><Setter Property="Background" Value="#F0F0F0" /></Style>
+    <Style Selector="ListBox#Buckets ListBoxItem:pointerover TextBlock"><Setter Property="Background" Value="#E5F3FF" /></Style>
+    <Style Selector="ListBox#Buckets:focus-within ListBoxItem:selected TextBlock"><Setter Property="Background" Value="#CCE8FF" /></Style>
+    <Style Selector="ListBox#TaskFilter"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+    <Style Selector="GridSplitter"><Setter Property="Background" Value="#F0F0F0" /></Style>
+  </Application.Styles>
+</Application>

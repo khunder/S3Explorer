@@ -1,0 +1,151 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:S3Explorer.App" xmlns:core="using:S3Explorer.Core"
+        x:Class="S3Explorer.App.MainWindow" Classes="main" Title="S3 Explorer" Width="1280" Height="820" MinWidth="800" MinHeight="500">
+  <DockPanel>
+    <Menu x:Name="MainMenu" DockPanel.Dock="Top" />
+    <Border DockPanel.Dock="Bottom" Padding="8,3"><TextBlock x:Name="StatusText" FontSize="12" TextTrimming="CharacterEllipsis" /></Border>
+    <Grid RowDefinitions="*,4,270">
+      <Grid ColumnDefinitions="340,4,*">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="4">
+            <Button x:Name="NewBucketButton" Content="New bucket" />
+            <Button x:Name="ExternalBucketButton" Content="Add external bucket" />
+            <Button x:Name="RefreshBucketsButton" Content="Refresh" />
+          </StackPanel>
+          <ListBox x:Name="Buckets" />
+        </DockPanel>
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+        <DockPanel Grid.Column="2">
+          <DockPanel DockPanel.Dock="Top" Margin="4">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+              <TextBox x:Name="FilterBox" Width="160" PlaceholderText="Filter loaded items" />
+              <Button x:Name="BookmarkButton" Content="★" ToolTip.Tip="Bookmark this path" />
+              <Button x:Name="EditPathButton" Content="✎" ToolTip.Tip="Go to path" />
+              <Button x:Name="CopyPathButton" Content="⧉" ToolTip.Tip="Copy path" />
+            </StackPanel>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <StackPanel x:Name="Breadcrumb" Orientation="Horizontal" />
+            </ScrollViewer>
+          </DockPanel>
+          <DockPanel DockPanel.Dock="Bottom" Margin="4">
+            <TextBlock x:Name="SelectionText" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <DropDownButton x:Name="UploadButton" Content="Upload" />
+              <Button x:Name="DownloadButton" Content="Download" />
+              <Button x:Name="OpenButton" Content="Open" />
+              <Button x:Name="DeleteButton" Content="Delete" />
+              <Button x:Name="NewFolderButton" Content="New Folder" />
+              <Button x:Name="RefreshFilesButton" Content="Refresh" />
+              <Button x:Name="LoadMoreButton" Content="Load more" IsVisible="False" />
+            </StackPanel>
+          </DockPanel>
+          <DataGrid x:Name="Files" x:DataType="app:FileRow" IsReadOnly="True" SelectionMode="Extended" CanUserResizeColumns="True" GridLinesVisibility="All">
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="Name" SortMemberPath="Name" Width="420">
+                <DataTemplate x:DataType="app:FileRow">
+                  <StackPanel Orientation="Horizontal" Margin="5,0,0,0"><Image RenderOptions.BitmapInterpolationMode="HighQuality" Source="{Binding Icon}" Width="16" Height="16" /><TextBlock Text="{Binding Name}" VerticalAlignment="Center" /></StackPanel>
+                </DataTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" SortMemberPath="Size" Width="100" />
+              <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="80" />
+              <DataGridTextColumn Header="Last Modified" Binding="{Binding Modified}" Width="150" />
+              <DataGridTextColumn Header="Storage Class" Binding="{Binding StorageClass}" Width="130" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </Grid>
+      <GridSplitter Grid.Row="1" ResizeDirection="Rows" />
+      <TabControl x:Name="Details" Grid.Row="2">
+        <TabItem x:Name="TasksTab" Header="Tasks (0)">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="4">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+                <Button x:Name="StartAllButton" Content="Start All" />
+                <Button x:Name="StopAllButton" Content="Stop All" />
+                <Button x:Name="CancelAllButton" Content="Cancel All" />
+              </StackPanel>
+              <ListBox x:Name="TaskFilter">
+                <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+              </ListBox>
+            </DockPanel>
+            <DataGrid x:Name="Tasks" x:DataType="core:TransferItem" IsReadOnly="True" CanUserResizeColumns="True" GridLinesVisibility="All">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Task" Binding="{Binding Title}" Width="3*" />
+                <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" SortMemberPath="Size" Width="90" />
+                <DataGridTextColumn Header="%" Binding="{Binding Percent, StringFormat={}{0:0}}" Width="50" />
+                <DataGridTemplateColumn Header="Progress" Width="120">
+                  <DataTemplate x:DataType="core:TransferItem"><ProgressBar Value="{Binding Percent}" Margin="4,5" MinWidth="0" MinHeight="0" /></DataTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="2*" />
+                <DataGridTextColumn Header="Speed" Binding="{Binding Speed}" Width="100" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </DockPanel>
+        </TabItem>
+        <TabItem x:Name="PermissionsTab" Header="Permissions">
+          <DataGrid x:Name="Permissions" Classes="tall" x:DataType="app:PermissionRow" IsReadOnly="True" GridLinesVisibility="All">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="User Name" Binding="{Binding User}" Width="2*" />
+              <DataGridTemplateColumn Header="Full Control" Width="*"><DataTemplate x:DataType="app:PermissionRow"><CheckBox IsChecked="{Binding FullControl}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Read" Width="*"><DataTemplate x:DataType="app:PermissionRow"><CheckBox IsChecked="{Binding Read}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Write" Width="*"><DataTemplate x:DataType="app:PermissionRow"><CheckBox IsChecked="{Binding Write}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Read Permissions" Width="*"><DataTemplate x:DataType="app:PermissionRow"><CheckBox IsChecked="{Binding ReadAcp}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Write Permissions" Width="*"><DataTemplate x:DataType="app:PermissionRow"><CheckBox IsChecked="{Binding WriteAcp}" /></DataTemplate></DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+        <TabItem x:Name="HeadersTab" Header="Headers">
+          <DataGrid x:Name="Headers" Classes="tall" x:DataType="app:PairRow" IsReadOnly="True" GridLinesVisibility="All">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Header" Binding="{Binding Name}" Width="*" />
+              <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="3*" />
+              <DataGridTextColumn Header="Read-only" Binding="{Binding ReadOnly}" Width="100" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+        <TabItem x:Name="TagsTab" Header="Tags">
+          <DataGrid x:Name="Tags" Classes="tall" x:DataType="app:PairRow" IsReadOnly="True" GridLinesVisibility="All">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Key" Binding="{Binding Name}" Width="*" />
+              <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="2*" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+        <TabItem x:Name="PropertiesTab" Header="Properties">
+          <DockPanel>
+            <Button x:Name="TotalsButton" DockPanel.Dock="Bottom" Content="Calculate folder totals" Margin="4" IsVisible="False" />
+            <DataGrid x:Name="Properties" Classes="tall" x:DataType="app:PairRow" IsReadOnly="True" GridLinesVisibility="All">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Property" Binding="{Binding Name}" Width="*" />
+                <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="4*" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </DockPanel>
+        </TabItem>
+        <TabItem x:Name="PreviewTab" Header="Preview">
+          <Panel>
+            <TextBox x:Name="PreviewText" IsReadOnly="True" AcceptsReturn="True" FontFamily="Cascadia Mono,Consolas,Menlo,monospace" />
+            <Image x:Name="PreviewImage" Stretch="Uniform" StretchDirection="DownOnly" />
+            <DataGrid x:Name="PreviewTable" IsReadOnly="True" AutoGenerateColumns="False" CanUserResizeColumns="True" GridLinesVisibility="All" IsVisible="False" />
+          </Panel>
+        </TabItem>
+        <TabItem x:Name="VersionsTab" Header="Versions">
+          <DataGrid x:Name="Versions" x:DataType="core:VersionEntry" IsReadOnly="True" CanUserResizeColumns="True" GridLinesVisibility="All">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Key" Binding="{Binding Key}" Width="3*" />
+              <DataGridCheckBoxColumn Header="Current" Binding="{Binding IsLatest}" Width="80" />
+              <DataGridCheckBoxColumn Header="Delete marker" Binding="{Binding IsDeleteMarker}" Width="110" />
+              <DataGridTextColumn Header="Last Modified" Binding="{Binding Modified}" Width="*" />
+              <DataGridTextColumn Header="ETag" Binding="{Binding ETag}" Width="*" />
+              <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="90" />
+              <DataGridTextColumn Header="Storage Class" Binding="{Binding StorageClass}" Width="110" />
+              <DataGridTextColumn Header="Owner" Binding="{Binding Owner}" Width="*" />
+              <DataGridTextColumn Header="Version Id" Binding="{Binding VersionId}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+        <TabItem x:Name="LogTab" Header="Event log"><ListBox x:Name="LogList" /></TabItem>
+      </TabControl>
+    </Grid>
+  </DockPanel>
+</Window>

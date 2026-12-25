@@ -1,0 +1,32 @@
+[
+  {
+    "id": "aws", "name": "Amazon S3", "icon": "p-aws", "server": "AmazonS3", "endpoint": "",
+    "features": ["acl", "policy", "bucketTags", "tags", "logging", "website", "versioning", "encryption", "publicAccess", "ownership", "objectLock", "acceleration", "replication", "lifecycle", "cors", "storageClass", "glacier", "intelligentTiering", "cloudFront", "iam"],
+    "storageClasses": ["STANDARD", "STANDARD_IA", "ONEZONE_IA", "GLACIER", "GLACIER_IR", "DEEP_ARCHIVE", "INTELLIGENT_TIERING", "REDUCED_REDUNDANCY"]
+  },
+  {
+    "id": "minio", "name": "MinIO", "icon": "p-minio", "server": "MinIO", "endpoint": "127.0.0.1:9000",
+    "features": ["policy", "bucketTags", "tags", "versioning", "encryption", "objectLock", "replication", "lifecycle", "storageClass"],
+    "storageClasses": ["STANDARD", "REDUCED_REDUNDANCY"]
+  },
+  {
+    "id": "ceph", "name": "Ceph Object Gateway", "icon": "p-ceph", "server": "Ceph", "endpoint": "127.0.0.1:7480",
+    "features": ["acl", "policy", "bucketTags", "tags", "logging", "website", "versioning", "encryption", "publicAccess", "ownership", "objectLock", "replication", "lifecycle", "cors", "storageClass"],
+    "storageClasses": ["STANDARD"]
+  },
+  {
+    "id": "rustfs", "name": "RustFS", "icon": "p-rustfs", "server": "RustFS", "endpoint": "127.0.0.1:9000",
+    "features": ["policy", "bucketTags", "tags", "website", "versioning", "encryption", "publicAccess", "objectLock", "replication", "lifecycle", "cors"],
+    "storageClasses": []
+  },
+  {
+    "id": "garage", "name": "Garage", "icon": "p-garage", "server": "Garage", "endpoint": "127.0.0.1:3900",
+    "features": ["website", "lifecycle", "cors"],
+    "storageClasses": []
+  },
+  {
+    "id": "other", "name": "Other S3 compatible storage", "icon": "p-other", "server": "", "endpoint": "s3.example.com",
+    "features": ["acl", "policy", "bucketTags", "tags", "logging", "website", "versioning", "encryption", "publicAccess", "ownership", "objectLock", "replication", "lifecycle", "cors", "storageClass", "glacier"],
+    "storageClasses": ["STANDARD", "STANDARD_IA", "ONEZONE_IA", "GLACIER", "GLACIER_IR", "DEEP_ARCHIVE", "INTELLIGENT_TIERING", "REDUCED_REDUNDANCY"]
+  }
+]

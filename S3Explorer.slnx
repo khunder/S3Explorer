@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/S3Explorer.Abstractions/S3Explorer.Abstractions.csproj" />
+  <Project Path="src/S3Explorer.Core/S3Explorer.Core.csproj" />
+  <Project Path="src/S3Explorer.App/S3Explorer.App.csproj" />
+  <Project Path="plugins/S3Explorer.Plugin.Minio/S3Explorer.Plugin.Minio.csproj" />
+  <Project Path="tests/S3Explorer.Tests/S3Explorer.Tests.csproj" />
+</Solution>
