@@ -1,0 +1,37 @@
+# Pushing a version tag such as 0.2.0 builds the app and creates a GitHub release.
+# The message of the tag becomes the release notes.
+name: Release
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.100-rc.3.26522.148
+      - name: Build
+        run: |
+          dotnet publish src/S3Explorer.App -c Release -r win-x64 --self-contained -p:Version=$TAG -p:DebugType=none -o out/S3Explorer
+          cp LICENSE README.md out/S3Explorer/
+          test -f out/S3Explorer/plugins/S3Explorer.Plugin.Minio/S3Explorer.Plugin.Minio.dll
+      - name: Package
+        shell: pwsh
+        run: |
+          $zip = "S3Explorer-$env:TAG-win-x64.zip"
+          Compress-Archive out/S3Explorer $zip
+          "$((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())  $zip" | Set-Content "$zip.sha256"
+      - name: Release
+        run: |
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          gh release create "$TAG" S3Explorer-*.zip S3Explorer-*.zip.sha256 --verify-tag --title "S3 Explorer $TAG" --notes "$(git tag -l --format='%(contents)' "$TAG")"

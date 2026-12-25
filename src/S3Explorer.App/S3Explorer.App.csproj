@@ -12,10 +12,13 @@
     <ProjectReference Include="..\S3Explorer.Abstractions\S3Explorer.Abstractions.csproj" />
     <ProjectReference Include="..\S3Explorer.Core\S3Explorer.Core.csproj" />
     <!-- Built with the app but loaded at run time like any other plugin. -->
-    <ProjectReference Include="..\..\plugins\S3Explorer.Plugin.Minio\S3Explorer.Plugin.Minio.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\..\plugins\S3Explorer.Plugin.Minio\S3Explorer.Plugin.Minio.csproj" ReferenceOutputAssembly="false" Private="false" OutputItemType="PluginAssembly" />
   </ItemGroup>
   <Target Name="CopyPlugins" AfterTargets="Build">
-    <ItemGroup><PluginFile Include="..\..\plugins\S3Explorer.Plugin.Minio\bin\$(Configuration)\$(TargetFramework)\**\*" /></ItemGroup>
+    <ItemGroup><PluginFile Include="%(PluginAssembly.RootDir)%(PluginAssembly.Directory)**\*" /></ItemGroup>
     <Copy SourceFiles="@(PluginFile)" DestinationFolder="$(OutDir)plugins\S3Explorer.Plugin.Minio\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishPlugins" AfterTargets="Publish" DependsOnTargets="CopyPlugins">
+    <Copy SourceFiles="@(PluginFile)" DestinationFolder="$(PublishDir)plugins\S3Explorer.Plugin.Minio\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
 </Project>

@@ -15,6 +15,9 @@ Disabled menu items are planned but not implemented yet.
 
 ## Run
 
+Windows: download the zip from [Releases](https://github.com/khunder/S3Explorer/releases), extract it and start
+`S3Explorer.exe`. It needs no installation and no .NET. From source, with the .NET 11 SDK:
+
     dotnet run --project src/S3Explorer.App
 
 Accounts are stored in `%APPDATA%\S3Explorer`. Set `S3EXPLORER_DATA` to use another folder.
