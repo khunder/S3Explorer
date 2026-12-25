@@ -3,15 +3,15 @@
 A cross-platform desktop client for AWS S3, Ceph and MinIO, built with .NET 11 and Avalonia.
 Disabled menu items are planned but not implemented yet.
 
-![Main window with buckets, files and tasks](screenshots/main.png)
+![Main window with buckets, files and tasks](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/main.png)
 
 ## Screenshots
 
 | Table preview | Features per provider |
 | --- | --- |
-| ![A CSV file shown as a table](screenshots/preview.png) | ![Check boxes for the features of each provider](screenshots/providers.png) |
+| ![A CSV file shown as a table](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/preview.png) | ![Check boxes for the features of each provider](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/providers.png) |
 
-![Warning before deleting a bucket that is not empty](screenshots/delete-bucket.png)
+![Warning before deleting a bucket that is not empty](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/delete-bucket.png)
 
 ## Run
 
