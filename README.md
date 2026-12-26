@@ -1,111 +1,119 @@
 # S3 Explorer
 
-A desktop client for Amazon S3, MinIO, Ceph, RustFS, Garage and other S3 compatible storage, built with
-.NET 11 and Avalonia.
-Disabled menu items are planned but not implemented yet.
+A free desktop app to browse and manage your S3 storage. It works with Amazon S3, MinIO, Ceph, RustFS,
+Garage and other S3 compatible storage.
 
-![Main window with buckets, files and tasks](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/main.png)
+![Main window with buckets and files](screenshots/main.png)
 
-## Screenshots
+## What you can do
 
-| Table preview | Features per provider |
+- Browse buckets, and upload, download, move, rename and delete files
+- Preview text, tables and images
+- Copy files, folders and whole buckets from one account to another
+- Edit bucket settings such as policies, versioning, lifecycle rules and encryption
+- Sync a local folder with a bucket
+
+| Preview a table | Choose the features of each storage |
 | --- | --- |
-| ![A CSV file shown as a table](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/preview.png) | ![Check boxes for the features of each provider](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/providers.png) |
+| ![A CSV file shown as a table](screenshots/preview.png) | ![Check boxes for the features of each storage](screenshots/providers.png) |
 
-![Warning before deleting a bucket that is not empty](https://raw.githubusercontent.com/khunder/S3Explorer/main/screenshots/delete-bucket.png)
+## Install
 
-## Several windows
+Download the file for your system from the [Releases page](https://github.com/khunder/S3Explorer/releases)
+and extract it. There is nothing else to install.
 
-Run as many instances as you like, each connected to its own account. Choosing another account in the
-Accounts menu opens it in a new window; Accounts > New window (Ctrl+Shift+N) opens another one.
-
-Copy files, folders or a whole bucket in one window and paste them in another, also between different
-accounts and providers:
-
-- A bucket that does not exist in the target account is created, after you confirm.
-- Content headers, metadata and tags are kept. Permissions, storage class, old versions and bucket
-  settings are not copied.
-- Between accounts, files pass through this computer.
-- After Cut, a source file is deleted only once its copy has been checked.
-
-## Platforms
-
-| System | Status |
+| System | File to download |
 | --- | --- |
-| Windows (x64) | Tested and used |
-| Linux (x64, ARM), macOS (Apple silicon, Intel) | Should work. Each build is started automatically and runs the tests that need no server, but nobody has used it by hand yet. |
+| Windows | `win-x64-small` (or `win-x64` if you use extra plugins) |
+| Linux | `linux-x64`, or `linux-arm64` for ARM |
+| macOS | `osx-arm64` for Apple silicon, `osx-x64` for Intel |
 
-On Linux and macOS secret keys are not saved, so a new window asks for them again. To copy between two
-accounts there, first connect once to the source account in the window you paste into. File type icons
-are the app's own, and the computer is not kept awake during transfers.
+**Windows:** open `S3Explorer.exe`. Windows may show a warning the first time, because the app is not signed.
+Keep the `plugins` folder next to it.
 
-## Run
+**Linux:** run `./S3Explorer/S3Explorer`.
 
-Download the file for your system from [Releases](https://github.com/khunder/S3Explorer/releases) and
-extract it. It needs no installation and no .NET.
+**macOS:** the app is not signed by Apple, so allow it once before you start it:
 
-- **Windows:** start `S3Explorer.exe`. It is not signed, so Windows may show a warning the first time.
-  The `-small` zip is the same app as one file of about 25 MB. Library code the app does not use is removed
-  from it, so plugins other than the included one may not work there. Keep the `plugins` folder next to it.
-- **Linux:** `tar -xzf S3Explorer-*-linux-x64.tar.gz && ./S3Explorer/S3Explorer`. It needs a desktop with
-  X11 or XWayland, and fontconfig, which most desktops have.
-- **macOS:** `osx-arm64` is for Apple silicon, `osx-x64` for Intel. It is not signed by Apple, so allow it once:
+    xattr -dr com.apple.quarantine S3Explorer
+    ./S3Explorer/S3Explorer
 
-      tar -xzf S3Explorer-*-osx-arm64.tar.gz
-      xattr -dr com.apple.quarantine S3Explorer
-      ./S3Explorer/S3Explorer
+The app is used and tested on Windows. The Linux and macOS versions are new and have only been tested
+automatically, so please [report any problem](https://github.com/khunder/S3Explorer/issues).
 
-From source, with the .NET 11 SDK:
+## Copy between two windows
+
+You can open several windows, each with its own account, and copy from one to the other.
+
+![Files copied in the Office window and pasted in the Backup window](screenshots/copy-between-windows.png)
+
+1. Open a second window: choose another account in the **Accounts** menu, or press Ctrl+Shift+N.
+2. In the first window, select files, folders or a bucket and choose **Copy**.
+3. In the second window, open the place to copy to and choose **Paste**.
+
+If you paste a bucket that does not exist there yet, the app creates it after you confirm.
+
+Good to know:
+
+- When you copy to another account, the app downloads each file and uploads it again. The speed depends on
+  your connection, and the app must stay open until the copy is finished.
+- Tags and metadata are copied too. Permissions, old versions and bucket settings are not.
+- If you use **Cut**, the original is deleted only after its copy has been checked.
+- On Linux and macOS, connect once to the first account in the second window before you paste, because secret
+  keys are not saved there.
+
+## Supported S3 Storages
+
+Choose the type of storage when you add an account. The app then shows only the features that storage has.
+
+You can browse, upload, download, copy and preview files with all of them. The other features depend on the
+storage:
+
+| Feature | Amazon S3 | MinIO | Ceph | RustFS | Garage |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| Lifecycle rules | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Bucket policy | ✅ | ✅ | ✅ | ✅ | |
+| Versioning | ✅ | ✅ | ✅ | ✅ | |
+| Encryption | ✅ | ✅ | ✅ | ✅ | |
+| Object Lock | ✅ | ✅ | ✅ | ✅ | |
+| Replication | ✅ | ✅ | ✅ | ✅ | |
+| Tags | ✅ | ✅ | ✅ | ✅ | |
+| CORS | ✅ | | ✅ | ✅ | ✅ |
+| Static website | ✅ | | ✅ | ✅ | ✅ |
+| Storage classes | ✅ | ✅ | ✅ | | |
+| Permissions (ACL) | ✅ | | ✅ | | |
+| Users and access keys | | ✅ | | | |
+
+Is your storage not in the list? Choose **Other S3 compatible storage**.
+
+Does your server support more or less than shown here? Change it in **Tools > Options > Providers**.
+
+So far, only MinIO has been tested with a real server. The other columns come from the documentation of each
+storage.
+
+## Your accounts and keys
+
+Your accounts are saved only on your computer:
+
+| System | Folder |
+| --- | --- |
+| Windows | `%APPDATA%\S3Explorer` |
+| Linux | `~/.config/S3Explorer` |
+| macOS | `~/Library/Application Support/S3Explorer` |
+
+On Windows, secret keys are saved encrypted. On Linux and macOS they are not saved, so you enter them again
+each time you start the app.
+
+## Not available yet
+
+Some menu items are always grey because they are planned for later. The main ones are mounting a bucket as a
+drive, the bucket sharing wizard, CloudFront, and Amazon users (IAM).
+
+## Build it yourself
+
+You need the .NET 11 SDK.
 
     dotnet run --project src/S3Explorer.App
-    dotnet publish src/S3Explorer.App -p:PublishProfile=small -o out/S3Explorer   # the small version
-
-Accounts are stored in `%APPDATA%\S3Explorer` on Windows, `~/.config/S3Explorer` on Linux and
-`~/Library/Application Support/S3Explorer` on macOS. Set `S3EXPLORER_DATA` to use another folder.
-Secret keys are encrypted with Windows DPAPI. On macOS and Linux they are not saved yet and
-must be entered again after a restart.
-
-## Account types
-
-Each account has a type (Amazon S3, MinIO, Ceph, RustFS, Garage, other) that decides its icon and which
-features are offered. To change what a type offers, use Options > Providers. To add a type, put a `providers.json` in the data folder, in the
-format of `src/S3Explorer.Core/providers.json`:
-
-    [{ "id": "garage", "name": "Garage", "icon": "p-garage", "server": "Garage", "features": ["website", "lifecycle", "cors"] }]
-
-## Local test server
-
-The tests use their own MinIO container, `s3explorer-test-minio`:
-
-- S3: http://127.0.0.1:19700
-- Web console: http://127.0.0.1:19701
-- Credentials: `.env.test` (ignored by git)
-
-Copying between accounts is tested with a second server, `s3explorer-test-minio2`, on
-http://127.0.0.1:19710 with the same credentials:
-
-    docker run -d --name s3explorer-test-minio2 --env-file .env.test -p 127.0.0.1:19710:9000 <image of s3explorer-test-minio> server /data
-
-Start and stop the first one with `docker start s3explorer-test-minio` and
-`docker stop s3explorer-test-minio`. Then:
-
-    dotnet test tests/S3Explorer.Tests
-
-Tests that need the server are skipped when `.env.test` is missing. They create and delete
-their own buckets, users and keys. Screenshots are written to `TestResults/`.
-
-## Write a plugin
-
-1. Create a class library that references `S3Explorer.Abstractions` and set
-   `EnableDynamicLoading` (copy the project file of `plugins/S3Explorer.Plugin.Minio`).
-2. Implement `IPlugin`, and add commands or tabs through `IPluginHost`.
-3. Copy the build output to `plugins/<AssemblyName>/` next to the app.
-
-For the small version, also list the libraries your plugin references in
-`src/S3Explorer.App/Properties/PublishProfiles/small.pubxml` and build it yourself.
-
-Plugins run with full trust and can read the active account's secret key. Install only
-plugins you trust.
 
 ## License
 

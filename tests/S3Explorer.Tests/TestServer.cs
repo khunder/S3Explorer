@@ -4,7 +4,10 @@ using Xunit;
 
 namespace S3Explorer.Tests;
 
-/// <summary>The dedicated MinIO container described in the README. Its credentials are in .env.test.</summary>
+/// <summary>
+/// Two MinIO servers used only by the tests, on ports 19700 and 19710 of this computer. Both use the user and password in
+/// .env.test (MINIO_ROOT_USER and MINIO_ROOT_PASSWORD), a file in the root folder that git ignores.
+/// </summary>
 internal static class TestServer
 {
     public const string Endpoint = "http://127.0.0.1:19700";
@@ -35,7 +38,7 @@ internal static class TestServer
 /// <summary>Skipped when the test server has not been set up.</summary>
 internal sealed class ServerFactAttribute : FactAttribute
 {
-    public ServerFactAttribute() { if (!TestServer.Configured) Skip = "No .env.test; see README."; }
+    public ServerFactAttribute() { if (!TestServer.Configured) Skip = "No .env.test; see TestServer.cs."; }
 }
 
 internal sealed class TempFolder : IDisposable
