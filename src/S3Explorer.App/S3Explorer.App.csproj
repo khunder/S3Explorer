@@ -21,4 +21,9 @@
   <Target Name="PublishPlugins" AfterTargets="Publish" DependsOnTargets="CopyPlugins">
     <Copy SourceFiles="@(PluginFile)" DestinationFolder="$(PublishDir)plugins\S3Explorer.Plugin.Minio\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
+  <!-- Debug symbols, about 100 MB of them from the drawing libraries, are of no use to people who run the app. -->
+  <Target Name="RemoveSymbols" AfterTargets="PublishPlugins">
+    <ItemGroup><SymbolFile Include="$(PublishDir)**\*.pdb" /></ItemGroup>
+    <Delete Files="@(SymbolFile)" />
+  </Target>
 </Project>

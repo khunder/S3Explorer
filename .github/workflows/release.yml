@@ -41,23 +41,33 @@ jobs:
         run: |
           dotnet publish src/S3Explorer.App -c Release -r ${{ matrix.rid }} --self-contained -p:Version=$VERSION -p:DebugType=none -o out/S3Explorer
           cp LICENSE README.md out/S3Explorer/
+      - name: Build the small version
+        if: runner.os == 'Windows'
+        run: |
+          dotnet publish src/S3Explorer.App -p:PublishProfile=small -p:Version=$VERSION -o small/S3Explorer
+          cp LICENSE README.md small/S3Explorer/
       - name: Start the app
         run: |
           if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -qq; sudo apt-get install -y -qq xvfb libice6 libsm6 libfontconfig1 > /dev/null; start="xvfb-run -a"; fi
-          export S3EXPLORER_DATA="$PWD/data"; mkdir data; echo '{ "LogToFile": true }' > data/settings.json
-          $start out/S3Explorer/S3Explorer > app.log 2>&1 &
-          app=$!
-          for i in $(seq 1 30); do grep -qs "Plugin loaded" data/logs/*.log && break; sleep 1; done
-          sleep 5
-          cat app.log data/logs/*.log || true
-          if ! kill -0 $app || ! grep -q "Plugin loaded" data/logs/*.log; then
-            echo "::error::The app did not start: $(tail -c 800 app.log | tr '\n' ' ')"; exit 1
-          fi
-          kill $app
+          for dir in out small; do
+            [ -d $dir ] || continue
+            export S3EXPLORER_DATA="$PWD/data-$dir"; mkdir "$S3EXPLORER_DATA"; echo '{ "LogToFile": true }' > "$S3EXPLORER_DATA/settings.json"
+            $start $dir/S3Explorer/S3Explorer > app.log 2>&1 &
+            app=$!
+            for i in $(seq 1 30); do grep -qs "Plugin loaded" "$S3EXPLORER_DATA"/logs/*.log && break; sleep 1; done
+            sleep 5
+            cat app.log "$S3EXPLORER_DATA"/logs/*.log || true
+            if ! kill -0 $app || ! grep -q "Plugin loaded" "$S3EXPLORER_DATA"/logs/*.log; then
+              echo "::error::The app in $dir did not start: $(tail -c 800 app.log | tr '\n' ' ')"; exit 1
+            fi
+            kill $app
+          done
       - name: Package for Windows
         if: runner.os == 'Windows'
         shell: pwsh
-        run: Compress-Archive out/S3Explorer "S3Explorer-$env:VERSION-${{ matrix.rid }}.zip"
+        run: |
+          Compress-Archive out/S3Explorer "S3Explorer-$env:VERSION-${{ matrix.rid }}.zip"
+          Compress-Archive small/S3Explorer "S3Explorer-$env:VERSION-${{ matrix.rid }}-small.zip"
       - name: Package
         if: runner.os != 'Windows'
         run: tar -czf "S3Explorer-$VERSION-${{ matrix.rid }}.tar.gz" -C out S3Explorer

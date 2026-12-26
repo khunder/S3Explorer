@@ -45,6 +45,8 @@ Download the file for your system from [Releases](https://github.com/khunder/S3E
 extract it. It needs no installation and no .NET.
 
 - **Windows:** start `S3Explorer.exe`. It is not signed, so Windows may show a warning the first time.
+  The `-small` zip is the same app as one file of about 25 MB. Library code the app does not use is removed
+  from it, so plugins other than the included one may not work there. Keep the `plugins` folder next to it.
 - **Linux:** `tar -xzf S3Explorer-*-linux-x64.tar.gz && ./S3Explorer/S3Explorer`. It needs a desktop with
   X11 or XWayland, and fontconfig, which most desktops have.
 - **macOS:** `osx-arm64` is for Apple silicon, `osx-x64` for Intel. It is not signed by Apple, so allow it once:
@@ -56,6 +58,7 @@ extract it. It needs no installation and no .NET.
 From source, with the .NET 11 SDK:
 
     dotnet run --project src/S3Explorer.App
+    dotnet publish src/S3Explorer.App -p:PublishProfile=small -o out/S3Explorer   # the small version
 
 Accounts are stored in `%APPDATA%\S3Explorer` on Windows, `~/.config/S3Explorer` on Linux and
 `~/Library/Application Support/S3Explorer` on macOS. Set `S3EXPLORER_DATA` to use another folder.
@@ -97,6 +100,9 @@ their own buckets, users and keys. Screenshots are written to `TestResults/`.
    `EnableDynamicLoading` (copy the project file of `plugins/S3Explorer.Plugin.Minio`).
 2. Implement `IPlugin`, and add commands or tabs through `IPluginHost`.
 3. Copy the build output to `plugins/<AssemblyName>/` next to the app.
+
+For the small version, also list the libraries your plugin references in
+`src/S3Explorer.App/Properties/PublishProfiles/small.pubxml` and build it yourself.
 
 Plugins run with full trust and can read the active account's secret key. Install only
 plugins you trust.
