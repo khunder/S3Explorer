@@ -1,5 +1,6 @@
 # Pushing a version tag such as 0.2.0 builds the app and creates a GitHub release.
 # The message of the tag becomes the release notes. If the release exists, only missing files are added.
+# A system whose build failed is left out. To add it later, push the same tag again (delete it on GitHub first).
 # Pushing the branch release-test does the same without a release.
 name: Release
 on:
@@ -80,7 +81,8 @@ jobs:
           if-no-files-found: error
   release:
     needs: build
-    if: github.ref_type == 'tag'
+    # Also runs when a system failed or got no machine, and then publishes the others.
+    if: ${{ !cancelled() && github.ref_type == 'tag' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
